@@ -1,0 +1,237 @@
+{
+  "id": "szCsStkForm00001",
+  "name": "CS-S · Inventory · Form entry (public n8n form)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Form entry\nPublic n8n form `/form/demo-inventory-forecast`. It hands the answers to the main workflow (which also serves the custom web UI and its JSON API) and shows the server-rendered result page.\n\nA Form Trigger cannot share a workflow with Respond to Webhook nodes, so the form lives in this small workflow.",
+        "height": 230,
+        "width": 440,
+        "color": 5
+      },
+      "id": "07ec8b27-6464-599e-9047-586178da87ac",
+      "name": "Note 0",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -460,
+        -320
+      ]
+    },
+    {
+      "parameters": {
+        "formTitle": "AI Inventory Demand Forecast & Reorder Planner · live demo",
+        "formDescription": "Paste weekly sales history as CSV (fictional data). Five connected n8n workflows forecast demand with a Ramadan and Eid uplift, calculate safety stock, reorder points and order quantities in code, explain anomalies with free AI and draft purchase orders by supplier. A 12-week sample for a fictional Dhaka grocery shop is pre-filled.\n\nCharts and CSV export in the custom dashboard: https://n8n.saizul.com/webhook/inventory-forecast\n\nNote: this public demo runs on free AI models, so accuracy is limited. With paid, better models the output is much better.\nনোট: এই ডেমোতে ফ্রি AI মডেল ব্যবহার করা হয়েছে, তাই নির্ভুলতা সীমিত। পেইড ও উন্নত মডেল ব্যবহার করলে আউটপুট অনেক ভালো হবে।",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Shop name (fictional)",
+              "fieldName": "shop",
+              "fieldType": "text",
+              "requiredField": false,
+              "defaultValue": "Mirpur Fresh Mart"
+            },
+            {
+              "fieldLabel": "Weekly sales history (CSV)",
+              "fieldName": "csv",
+              "fieldType": "textarea",
+              "requiredField": true,
+              "defaultValue": "sku,name,category,supplier,unit_cost,unit_price,on_hand,on_order,lead_time_days,moq,2026-09-20,2026-09-27,2026-10-04,2026-10-11,2026-10-18,2026-10-25,2026-11-01,2026-11-08,2026-11-15,2026-11-22,2026-11-29,2026-12-06\nDAT-PRM-500,Premium dates 500g,Dates & dry fruits,Chattogram Dates House,420,560,38,0,21,50,12,12,14,12,14,14,13,15,13,15,14,14\nDAT-MAB-1K,Mabroom dates 1kg,Dates & dry fruits,Chattogram Dates House,780,990,22,0,21,20,5,6,5,5,6,7,6,6,7,6,7,7\nDRY-RAI-250,Raisins 250g,Dates & dry fruits,Chattogram Dates House,150,200,64,0,21,40,11,11,11,13,11,12,12,12,12,11,11,11\nLEN-MSR-1K,Red lentils (masoor) 1kg,Lentils & chickpeas,Karwan Bazar Wholesale,105,135,210,0,4,50,101,97,95,103,101,99,113,112,101,111,111,122\nCHK-PEA-1K,Chickpeas (chola) 1kg,Lentils & chickpeas,Karwan Bazar Wholesale,95,125,55,0,4,50,44,40,47,38,41,45,38,42,37,44,45,43\nSUG-WHT-1K,Sugar 1kg,Sugar & flour,Karwan Bazar Wholesale,118,135,170,0,4,50,150,132,144,141,141,137,149,153,137,143,123,145\nATA-WHT-2K,Atta (wheat flour) 2kg,Sugar & flour,Karwan Bazar Wholesale,120,150,340,0,4,40,83,89,86,76,78,83,71,214,74,73,72,85\nRIC-MIN-5K,Miniket rice 5kg,Rice,Karwan Bazar Wholesale,360,410,230,0,4,20,84,86,90,100,83,91,93,100,99,100,87,90\nRIC-CHG-1K,Chinigura rice 1kg,Rice,Karwan Bazar Wholesale,140,175,110,0,4,20,29,33,33,27,28,28,28,30,31,28,26,29\nOIL-SOY-5L,Soybean oil 5L,Edible oil,Dhaka Oil Distributors,820,905,120,96,5,24,66,69,75,71,68,70,71,61,75,73,74,73\nSPC-GRM-100,Garam masala 100g,Spices,Old Dhaka Spice Traders,85,120,40,0,7,24,26,26,24,28,24,24,25,25,26,24,24,25\nSEM-LAC-200,Laccha semai 200g,Vermicelli & dessert,Old Dhaka Spice Traders,45,65,310,0,7,48,13,14,12,15,14,13,13,13,14,13,15,16\nMLK-PWD-500,Milk powder 500g,Dairy,Gazipur Dairy & Beverages,390,450,165,0,6,24,80,78,69,67,69,66,74,61,57,69,60,53\nBEV-SHR-750,Rose sherbet syrup 750ml,Beverages,Gazipur Dairy & Beverages,230,290,26,0,6,24,11,10,11,12,12,12,10,11,10,12,11,12\nSNK-CHN-200,Chanachur 200g,Snacks,Tongi FMCG Supply,55,75,34,0,5,48,56,54,62,65,63,62,62,61,54,0,56,51\nSOP-BTH-100,Bath soap 100g,Personal care,Tongi FMCG Supply,38,50,185,0,5,72,4,4,4,4,4,4,4,4,4,4,4,4"
+            },
+            {
+              "fieldLabel": "Service level",
+              "fieldName": "service",
+              "fieldType": "dropdown",
+              "requiredField": false,
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "95% (standard)"
+                  },
+                  {
+                    "option": "90% (lean)"
+                  },
+                  {
+                    "option": "98% (never run out)"
+                  }
+                ]
+              }
+            },
+            {
+              "fieldLabel": "Forecast horizon",
+              "fieldName": "horizon",
+              "fieldType": "dropdown",
+              "requiredField": false,
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "12 weeks"
+                  },
+                  {
+                    "option": "8 weeks"
+                  },
+                  {
+                    "option": "16 weeks"
+                  }
+                ]
+              }
+            },
+            {
+              "fieldLabel": "Ramadan / Eid uplift",
+              "fieldName": "festival",
+              "fieldType": "dropdown",
+              "requiredField": false,
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Normal"
+                  },
+                  {
+                    "option": "Strong"
+                  },
+                  {
+                    "option": "Off"
+                  }
+                ]
+              }
+            },
+            {
+              "fieldLabel": "You order every",
+              "fieldName": "cycle",
+              "fieldType": "dropdown",
+              "requiredField": false,
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "1 week"
+                  },
+                  {
+                    "option": "2 weeks"
+                  },
+                  {
+                    "option": "4 weeks"
+                  }
+                ]
+              }
+            },
+            {
+              "fieldLabel": "Cash budget, BDT (optional)",
+              "fieldName": "budget",
+              "fieldType": "number",
+              "requiredField": false,
+              "placeholder": "250000"
+            },
+            {
+              "fieldLabel": "Supplier messages in",
+              "fieldName": "language",
+              "fieldType": "dropdown",
+              "requiredField": false,
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "English"
+                  },
+                  {
+                    "option": "Bangla"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "responseMode": "lastNode",
+        "options": {
+          "path": "demo-inventory-forecast",
+          "buttonLabel": "Build forecast",
+          "appendAttribution": false,
+          "ignoreBots": true,
+          "customCss": "\n@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap');\n:root{--font-family:'Inter','Hind Siliguri',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;--font-weight-bold:650;\n--font-size-body:14px;--font-size-label:14px;--font-size-input:15px;--font-size-header:26px;--font-size-paragraph:15px;--font-size-subheader:15px;\n--font-size-html-h1:26px;--font-size-html-h2:21px;--font-size-html-h3:17px;--font-size-html-h4:15px;\n--color-background:#f3f6fb;--color-card-bg:rgba(255,255,255,.92);--color-card-border:rgba(15,27,45,.08);--color-card-shadow:rgba(16,40,90,.10);\n--color-link:#0071e3;--color-header:#0f1b2d;--color-label:#1d2b40;--color-input-border:#d5ddea;--color-input-text:#0f1b2d;\n--color-focus-border:#0071e3;--color-submit-btn-bg:#0071e3;--color-submit-btn-text:#fff;--color-required:#e5484d;--color-html-text:#2b3a52;\n--color-html-link:#0071e3;--color-header-subtext:#5b6b80;--border-radius-card:28px;--card-border-radius:28px;--border-radius-input:14px;\n--padding-card:34px;--card-padding:34px;--padding-form-input:13px 14px;--submit-btn-height:54px;--checkbox-size:20px;\n--box-shadow-card:0 1px 0 rgba(255,255,255,.9) inset,0 30px 80px -30px rgba(16,40,90,.28),0 8px 24px -12px rgba(16,40,90,.12)}\nbody{background:radial-gradient(900px 520px at 12% -8%,rgba(0,113,227,.16),transparent 60%),radial-gradient(800px 520px at 100% 0%,rgba(191,90,242,.13),transparent 60%),radial-gradient(700px 500px at 50% 110%,rgba(48,209,88,.08),transparent 60%),#f3f6fb;min-height:100vh;-webkit-font-smoothing:antialiased}\n.container{padding-top:44px;padding-bottom:56px}\n.card{backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid rgba(15,27,45,.07)}\n.form-header{text-align:left}\n.form-header::before{content:'● LIVE n8n DEMO · SAIZUL AMIN';display:inline-block;margin-bottom:16px;padding:6px 12px;border-radius:999px;background:rgba(0,113,227,.08);color:#0071e3;font:600 11.5px/1 'Inter',sans-serif;letter-spacing:.09em}\n.form-header h1{font-weight:800;letter-spacing:-.025em;line-height:1.15;color:#0f1b2d;text-align:left}\n.form-header p{color:#5b6b80;line-height:1.6;text-align:left;margin-top:10px}\nlabel,.form-label{font-weight:600;color:#1d2b40;letter-spacing:-.005em}\n.form-input,input[type=text],input[type=email],input[type=number],input[type=date],input[type=password],textarea,select{border-radius:14px!important;border:1px solid #d5ddea!important;background:#fff!important;color:#0f1b2d!important;transition:border-color .2s,box-shadow .2s}\ntextarea{min-height:120px;line-height:1.55}\n.form-input:focus,input:focus,textarea:focus,select:focus{outline:none!important;border-color:#0071e3!important;box-shadow:0 0 0 4px rgba(0,113,227,.15)!important}\n::placeholder{color:#97a3b6;opacity:1}\n.multiselect{display:flex;flex-wrap:wrap;gap:8px}\n.multiselect-option{display:flex;align-items:center;gap:8px;padding:9px 14px;border:1px solid #d5ddea;border-radius:999px;background:#fff;transition:all .2s}\n.multiselect-option:has(input:checked){border-color:#0071e3;background:rgba(0,113,227,.07)}\n.multiselect-option label{font-weight:500}\ninput[type=checkbox],input[type=radio]{accent-color:#0071e3}\n.file-input-wrapper{border:1.5px dashed #b9c6da!important;border-radius:16px!important;background:rgba(0,113,227,.03)!important}\n#submit-btn{border-radius:16px;font-weight:650;font-size:16px;letter-spacing:-.01em;background:linear-gradient(135deg,#0a84ff,#5e5ce6);box-shadow:0 14px 30px -12px rgba(10,132,255,.6),inset 0 1px 0 rgba(255,255,255,.35);transition:transform .15s,box-shadow .2s}\n#submit-btn:hover{transform:translateY(-1px);box-shadow:0 18px 36px -12px rgba(10,132,255,.7),inset 0 1px 0 rgba(255,255,255,.35)}\n#submit-btn svg{fill:#fff}\n.error-show{color:#e5484d}\n@media (max-width:520px){:root{--padding-card:22px;--card-padding:22px;--font-size-header:22px}.container{padding-top:20px}}\n:root{--container-width:560px}"
+        }
+      },
+      "id": "619d2b60-6733-5ea1-b3e0-7e893f43b9c3",
+      "name": "Demo form",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.5,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "39d9cdba-3cd8-5753-b71b-39cc4297d3dc"
+    },
+    {
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "value": "szCsStkMain00001",
+          "mode": "id"
+        },
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "id": "c8c77517-2c85-5509-af8b-4f32c1803992",
+      "name": "Run the main workflow",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "completion",
+        "respondWith": "showText",
+        "responseText": "=<style>@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap');html,body{margin:0;min-height:100%;background:radial-gradient(900px 520px at 12% -8%,rgba(0,113,227,.14),transparent 60%),radial-gradient(800px 520px at 100% 0%,rgba(191,90,242,.12),transparent 60%),#f3f6fb;font-family:'Inter','Hind Siliguri',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#2b3a52;-webkit-font-smoothing:antialiased}.szr{max-width:800px;margin:40px auto 56px;padding:0 16px;box-sizing:border-box}.szr-card{font-size:15px;line-height:1.55;background:rgba(255,255,255,.95);border:1px solid rgba(15,27,45,.07);border-radius:28px;padding:32px 30px;box-shadow:0 30px 80px -30px rgba(16,40,90,.28),0 8px 24px -12px rgba(16,40,90,.12)}.szr-k{display:inline-block;margin-bottom:12px;padding:6px 12px;border-radius:999px;background:rgba(48,209,88,.12);color:#1f8a3d;font:600 11.5px/1 'Inter',sans-serif;letter-spacing:.09em}.szr h1{margin:0 0 14px;font-size:28px;font-weight:800;letter-spacing:-.025em;color:#0f1b2d;line-height:1.15}.szr table td,.szr table th{font-family:inherit}.szr a{color:#0071e3}@media (max-width:560px){.szr{margin:16px auto}.szr-card{padding:22px 18px;border-radius:22px}.szr h1{font-size:23px}}</style><div class=\"szr\"><div class=\"szr-card\"><div class=\"szr-k\">✓ RESULT · LIVE n8n DEMO</div><h1>Reorder plan ready</h1>{{ $json.html }}</div></div>",
+        "options": {
+          "formTitle": "Reorder plan ready",
+          "customCss": "\n@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap');\n:root{--font-family:'Inter','Hind Siliguri',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;--font-weight-bold:650;\n--font-size-body:14px;--font-size-label:14px;--font-size-input:15px;--font-size-header:26px;--font-size-paragraph:15px;--font-size-subheader:15px;\n--font-size-html-h1:26px;--font-size-html-h2:21px;--font-size-html-h3:17px;--font-size-html-h4:15px;\n--color-background:#f3f6fb;--color-card-bg:rgba(255,255,255,.92);--color-card-border:rgba(15,27,45,.08);--color-card-shadow:rgba(16,40,90,.10);\n--color-link:#0071e3;--color-header:#0f1b2d;--color-label:#1d2b40;--color-input-border:#d5ddea;--color-input-text:#0f1b2d;\n--color-focus-border:#0071e3;--color-submit-btn-bg:#0071e3;--color-submit-btn-text:#fff;--color-required:#e5484d;--color-html-text:#2b3a52;\n--color-html-link:#0071e3;--color-header-subtext:#5b6b80;--border-radius-card:28px;--card-border-radius:28px;--border-radius-input:14px;\n--padding-card:34px;--card-padding:34px;--padding-form-input:13px 14px;--submit-btn-height:54px;--checkbox-size:20px;\n--box-shadow-card:0 1px 0 rgba(255,255,255,.9) inset,0 30px 80px -30px rgba(16,40,90,.28),0 8px 24px -12px rgba(16,40,90,.12)}\nbody{background:radial-gradient(900px 520px at 12% -8%,rgba(0,113,227,.16),transparent 60%),radial-gradient(800px 520px at 100% 0%,rgba(191,90,242,.13),transparent 60%),radial-gradient(700px 500px at 50% 110%,rgba(48,209,88,.08),transparent 60%),#f3f6fb;min-height:100vh;-webkit-font-smoothing:antialiased}\n.container{padding-top:44px;padding-bottom:56px}\n.card{backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid rgba(15,27,45,.07)}\n.form-header{text-align:left}\n.form-header::before{content:'● LIVE n8n DEMO · SAIZUL AMIN';display:inline-block;margin-bottom:16px;padding:6px 12px;border-radius:999px;background:rgba(0,113,227,.08);color:#0071e3;font:600 11.5px/1 'Inter',sans-serif;letter-spacing:.09em}\n.form-header h1{font-weight:800;letter-spacing:-.025em;line-height:1.15;color:#0f1b2d;text-align:left}\n.form-header p{color:#5b6b80;line-height:1.6;text-align:left;margin-top:10px}\nlabel,.form-label{font-weight:600;color:#1d2b40;letter-spacing:-.005em}\n.form-input,input[type=text],input[type=email],input[type=number],input[type=date],input[type=password],textarea,select{border-radius:14px!important;border:1px solid #d5ddea!important;background:#fff!important;color:#0f1b2d!important;transition:border-color .2s,box-shadow .2s}\ntextarea{min-height:120px;line-height:1.55}\n.form-input:focus,input:focus,textarea:focus,select:focus{outline:none!important;border-color:#0071e3!important;box-shadow:0 0 0 4px rgba(0,113,227,.15)!important}\n::placeholder{color:#97a3b6;opacity:1}\n.multiselect{display:flex;flex-wrap:wrap;gap:8px}\n.multiselect-option{display:flex;align-items:center;gap:8px;padding:9px 14px;border:1px solid #d5ddea;border-radius:999px;background:#fff;transition:all .2s}\n.multiselect-option:has(input:checked){border-color:#0071e3;background:rgba(0,113,227,.07)}\n.multiselect-option label{font-weight:500}\ninput[type=checkbox],input[type=radio]{accent-color:#0071e3}\n.file-input-wrapper{border:1.5px dashed #b9c6da!important;border-radius:16px!important;background:rgba(0,113,227,.03)!important}\n#submit-btn{border-radius:16px;font-weight:650;font-size:16px;letter-spacing:-.01em;background:linear-gradient(135deg,#0a84ff,#5e5ce6);box-shadow:0 14px 30px -12px rgba(10,132,255,.6),inset 0 1px 0 rgba(255,255,255,.35);transition:transform .15s,box-shadow .2s}\n#submit-btn:hover{transform:translateY(-1px);box-shadow:0 18px 36px -12px rgba(10,132,255,.7),inset 0 1px 0 rgba(255,255,255,.35)}\n#submit-btn svg{fill:#fff}\n.error-show{color:#e5484d}\n@media (max-width:520px){:root{--padding-card:22px;--card-padding:22px;--font-size-header:22px}.container{padding-top:20px}}\n:root{--container-width:760px}\n.form-header::before{content:'✓ RESULT · LIVE n8n DEMO'}\n.card table{border-radius:12px;overflow:hidden}\n.card h3,.card h4{color:#0f1b2d;letter-spacing:-.01em}\n.card a{color:#0071e3}\n"
+        }
+      },
+      "id": "c8b21f1d-94d8-59e0-ab6e-f8bd282a612a",
+      "name": "Show result",
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.5,
+      "position": [
+        440,
+        0
+      ],
+      "webhookId": "c8b21f1d-94d8-59e0-ab6e-f8bd282a612a"
+    }
+  ],
+  "connections": {
+    "Demo form": {
+      "main": [
+        [
+          {
+            "node": "Run the main workflow",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run the main workflow": {
+      "main": [
+        [
+          {
+            "node": "Show result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Dhaka",
+    "saveDataSuccessExecution": "all",
+    "saveManualExecutions": true,
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "tags": []
+}

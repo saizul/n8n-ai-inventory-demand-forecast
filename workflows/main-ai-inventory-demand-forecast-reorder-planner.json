@@ -1,0 +1,380 @@
+{
+  "id": "szCsStkMain00001",
+  "name": "CASE S · AI Inventory Demand Forecast & Reorder Planner (public demo · main)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## AI Inventory Demand Forecast & Reorder Planner\nEntry points: custom web UI `GET /webhook/inventory-forecast`, its JSON API `POST /webhook/inventory-forecast-api`, and the public n8n form `/form/demo-inventory-forecast` (separate form-entry workflow).\n\nStart (CSV parse + validation + rate limit) → **SW1** forecast engine in code (moving average, trend, Ramadan/Eid uplift, safety stock, reorder point) → **SW2** AI insights → **SW3** POs by supplier (code) + email/WhatsApp drafts (AI) → dashboard.\n\nIn production: sales come from the POS or Google Sheets every Sunday night, POs go to suppliers by email/WhatsApp after one approval tap. Fictional data · free models.",
+        "height": 360,
+        "width": 470,
+        "color": 5
+      },
+      "id": "89db9745-6a83-5082-9958-5a83896e94e7",
+      "name": "Note 0",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -480,
+        -440
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "GET",
+        "path": "inventory-forecast",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "8fcbfea0-04be-5653-a77e-0a187fe84b26",
+      "name": "Web UI (GET)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        -380
+      ],
+      "webhookId": "d1f11a2f-62a3-5e1b-b63f-43cc1f7c3d81"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n<title>AI Inventory Demand Forecast & Reorder Planner · live n8n demo · Saizul Amin</title><meta name=\"description\" content=\"Live n8n demo: weekly sales CSV to demand forecast with Ramadan and Eid uplift, safety stock, reorder points, purchase orders by supplier and AI insights.\"><meta name=\"robots\" content=\"noindex\">\n<style>\n@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap');\n*{box-sizing:border-box}\n:root{--ink:#0f1b2d;--ink2:#2b3a52;--mute:#5b6b80;--line:#e6ebf3;--blue:#0071e3;--violet:#5e5ce6;--green:#1f9d55;--amber:#c27c0e;--red:#d93a3f;--bg:#f3f6fb}\nhtml,body{margin:0;background:radial-gradient(900px 520px at 10% -10%,rgba(0,113,227,.15),transparent 60%),radial-gradient(800px 520px at 100% 0%,rgba(191,90,242,.12),transparent 60%),radial-gradient(700px 500px at 50% 115%,rgba(48,209,88,.08),transparent 60%),var(--bg);\n font-family:'Inter','Hind Siliguri',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:var(--ink2);-webkit-font-smoothing:antialiased;min-height:100vh}\n.wrap{max-width:1180px;margin:0 auto;padding:28px 18px 60px}\n.glass{background:rgba(255,255,255,.78);backdrop-filter:blur(22px) saturate(160%);-webkit-backdrop-filter:blur(22px) saturate(160%);border:1px solid rgba(255,255,255,.9);\n box-shadow:0 1px 0 rgba(255,255,255,.9) inset,0 30px 70px -34px rgba(16,40,90,.32),0 8px 22px -14px rgba(16,40,90,.14);border-radius:26px}\n.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}\n.kick{display:inline-block;padding:6px 12px;border-radius:999px;background:rgba(0,113,227,.09);color:var(--blue);font:600 11.5px/1 Inter,sans-serif;letter-spacing:.09em}\n.brand{font-size:13px;color:var(--mute)}.brand a{color:var(--blue);text-decoration:none;font-weight:600}\nh1{margin:12px 0 8px;font-size:clamp(26px,3.6vw,40px);line-height:1.08;letter-spacing:-.03em;color:var(--ink);font-weight:800}\n.lead{margin:0;max-width:820px;font-size:16px;line-height:1.6;color:var(--mute)}\n.bn{margin-top:6px;font-size:14.5px;color:#6a7890}\n.flow{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 22px}\n.flow span{padding:8px 12px;border-radius:12px;background:#fff;border:1px solid var(--line);font-size:12.5px;font-weight:600;color:var(--ink)}\n.flow span.ai{border-color:rgba(94,92,230,.35);background:rgba(94,92,230,.06)}\n.flow i{font-style:normal;color:#9aa6b8;align-self:center}\n.grid{display:grid;grid-template-columns:400px 1fr;gap:18px;align-items:start}\n@media(max-width:980px){.grid{grid-template-columns:1fr}}\n.panel{padding:22px}\nlabel{display:block;font-size:13px;font-weight:650;color:var(--ink);margin:14px 0 6px}\nlabel:first-child{margin-top:0}\ninput,select,textarea{width:100%;font:inherit;font-size:14.5px;color:var(--ink);background:#fff;border:1px solid #d5ddea;border-radius:13px;padding:11px 12px;transition:border-color .2s,box-shadow .2s}\ntextarea{min-height:260px;line-height:1.5;resize:vertical;font-size:13.5px}\ninput:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 4px rgba(0,113,227,.14)}\n.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}\n.hint{font-size:12px;color:#8090a6;margin-top:6px;line-height:1.45}\n.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}\nbutton{font:inherit;font-weight:650;font-size:14.5px;border-radius:14px;padding:12px 16px;cursor:pointer;border:1px solid #d5ddea;background:#fff;color:var(--ink);transition:transform .12s,box-shadow .2s,background .2s}\nbutton:hover{transform:translateY(-1px)}\nbutton.primary{flex:1;border:0;color:#fff;background:linear-gradient(135deg,#0a84ff,#5e5ce6);box-shadow:0 14px 28px -12px rgba(10,132,255,.6),inset 0 1px 0 rgba(255,255,255,.35)}\nbutton:disabled{opacity:.6;cursor:wait;transform:none}\nbutton.sm{padding:7px 11px;font-size:12.5px;border-radius:10px}\n.empty{padding:40px 26px;text-align:center;color:var(--mute)}\n.empty b{display:block;color:var(--ink);font-size:18px;margin-bottom:6px}\n.steps{list-style:none;margin:18px auto 0;padding:0;max-width:420px;text-align:left}\n.steps li{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:12px;margin:6px 0;background:#fff;border:1px solid var(--line);font-size:14px;color:#8a97aa}\n.steps li .dot{width:10px;height:10px;border-radius:50%;background:#d5ddea;flex:none}\n.steps li.on{color:var(--ink)}.steps li.on .dot{background:var(--blue);box-shadow:0 0 0 5px rgba(0,113,227,.15);animation:p 1.1s infinite}\n.steps li.done{color:var(--ink)}.steps li.done .dot{background:var(--green)}\n@keyframes p{50%{box-shadow:0 0 0 9px rgba(0,113,227,.05)}}\n.err{margin:12px 0;padding:14px 16px;border-radius:14px;background:#fff1f1;border:1px solid #f5c2c4;color:#9b1c22;font-size:14px}\n.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}\n@media(max-width:720px){.kpis{grid-template-columns:repeat(2,1fr)}}\n.kpi{padding:16px;border-radius:18px;background:#fff;border:1px solid var(--line)}\n.kpi .v{font-size:28px;font-weight:800;color:var(--ink);letter-spacing:-.02em}\n.kpi .l{font-size:12px;color:var(--mute);margin-top:2px;text-transform:uppercase;letter-spacing:.06em;font-weight:600}\n.card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:18px 20px;margin:14px 0;box-shadow:0 12px 32px -24px rgba(16,40,90,.3)}\n.card h3{margin:0 0 10px;font-size:16px;color:var(--ink);letter-spacing:-.01em}\n.card h3 small{font-weight:500;color:var(--mute);font-size:12.5px;margin-left:6px}\n.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}\n@media(max-width:820px){.two{grid-template-columns:1fr}}\n.chip{display:inline-block;padding:3px 9px;border-radius:999px;font-size:11.5px;font-weight:650;margin:2px 4px 2px 0;white-space:nowrap}\n.pos{background:#e6f6ec;color:#17733f}.neg{background:#fde8e9;color:#a8262b}.neu{background:#eef1f6;color:#4d5b70}.mix{background:#fff3dc;color:#8a5a00}\n.flag{background:#2b1d3d;color:#fff}\ntable{width:100%;border-collapse:collapse;font-size:13.5px}\nth{text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute);padding:9px 10px;background:#f5f7fb;font-weight:650}\ntd{padding:10px;border-top:1px solid #eef2f7;vertical-align:top;color:var(--ink)}\n.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:14px}\n.reply{background:#f6f9ff;border:1px solid #dfe8fb;border-radius:12px;padding:10px 12px;margin-top:6px;font-size:13.5px;line-height:1.55;color:var(--ink2)}\n.status{font-size:12px;font-weight:650}\n.muted{color:var(--mute)}\n.note{margin-top:18px;padding:14px 16px;border-radius:16px;background:linear-gradient(180deg,#fffaf0,#fff6e0);border:1px solid #f3d995;font-size:13px;line-height:1.6;color:#6b4e00}\n.foot{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}\n.foot a{padding:10px 16px;border-radius:999px;font-weight:600;font-size:14px;text-decoration:none;border:1px solid #d5ddea;color:var(--ink);background:#fff}\n.foot a.p{background:linear-gradient(135deg,#0a84ff,#5e5ce6);color:#fff;border:0}\nul.clean{margin:6px 0 0 18px;padding:0;line-height:1.6}\n.small{font-size:12.5px}\n\n.grid{grid-template-columns:420px 1fr}\n.grid>*{min-width:0}\n@media(max-width:980px){.grid{grid-template-columns:1fr}}\ntextarea#csv{min-height:300px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;white-space:pre;overflow-x:auto}\n.st{display:inline-block;padding:3px 9px;border-radius:999px;font-size:11.5px;font-weight:650;white-space:nowrap}\n.st-risk{background:#fde8e9;color:#a8262b}.st-now{background:#fff3dc;color:#8a5a00}.st-next{background:#e8f0ff;color:#1d4fb8}.st-over{background:#f1ecff;color:#5b3cc4}.st-ok{background:#e6f6ec;color:#17733f}\n.spark{display:block}\n.po{border:1px solid var(--line);border-radius:18px;padding:16px 18px;margin:12px 0;background:#fbfcff}\n.po h4{margin:0 0 4px;font-size:15px;color:var(--ink)}\n.msg{white-space:pre-wrap;background:#fff;border:1px solid #dfe8fb;border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.55;margin-top:8px;color:var(--ink2)}\n.bud{height:12px;border-radius:999px;background:#eef1f6;overflow:hidden;margin:8px 0 4px}.bud i{display:block;height:100%;border-radius:999px}\n.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mute);margin-top:6px}.legend span:before{content:'';display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle;background:var(--c)}\ntd.num,th.num{text-align:right;white-space:nowrap}\n</style></head><body><div class=\"wrap\">\n<div class=\"top\"><span class=\"kick\">LIVE n8n DEMO · 5 CONNECTED WORKFLOWS</span><span class=\"brand\">by <a href=\"https://saizul.com/\" target=\"_blank\" rel=\"noopener\">Saizul Amin</a></span></div>\n<h1>AI Inventory Demand Forecast &amp; Reorder Planner</h1>\n<p class=\"lead\">Paste your weekly sales history as CSV. n8n forecasts demand per product with a moving average, trend and a Ramadan and Eid uplift, then works out safety stock, reorder points and order quantities in code. Free AI explains the anomalies, slow movers and stockout risks, and drafts purchase orders by supplier with email and WhatsApp messages.</p>\n<p class=\"bn\">সাপ্তাহিক বিক্রির CSV দিন: কোন পণ্য কবে শেষ হবে, কত অর্ডার দিতে হবে আর কত টাকা লাগবে, সাপ্লায়ার অনুযায়ী অর্ডারসহ সব হিসাব কোডে হয়; AI শুধু ব্যাখ্যা আর মেসেজ লেখে।</p>\n<div class=\"flow\"><span>Sales CSV in</span><i>→</i><span>SW1 · Forecast engine (code: moving average, trend, Eid uplift, safety stock)</span><i>→</i><span class=\"ai\">SW2 · AI insights (anomalies, slow movers, stockout risk)</span><i>→</i><span class=\"ai\">SW3 · Purchase orders + supplier messages</span><i>→</i><span>Dashboard</span></div>\n<div class=\"grid\">\n<div class=\"glass panel\">\n<label for=\"shop\">Shop name (fictional)</label><input id=\"shop\" value=\"Mirpur Fresh Mart\" maxlength=\"80\">\n<label for=\"csv\">Weekly sales history (CSV)</label><textarea id=\"csv\" spellcheck=\"false\" placeholder=\"sku,name,category,supplier,unit_cost,unit_price,on_hand,on_order,lead_time_days,moq,2026-09-20,2026-09-27,...\"></textarea>\n<div class=\"hint\">Columns: <b>sku, name, category, supplier, unit_cost, unit_price, on_hand, on_order, lead_time_days, moq</b>, then one column per week (header = week start date, oldest first). 6 to 26 weeks, up to 40 products.</div>\n<div class=\"row2\"><div><label for=\"svc\">Service level</label><select id=\"svc\"><option value=\"95\">95% (standard)</option><option value=\"90\">90% (lean)</option><option value=\"98\">98% (never run out)</option></select></div>\n<div><label for=\"hz\">Forecast horizon</label><select id=\"hz\"><option value=\"12\">12 weeks</option><option value=\"8\">8 weeks</option><option value=\"16\">16 weeks</option></select></div></div>\n<div class=\"row2\"><div><label for=\"fest\">Ramadan / Eid uplift</label><select id=\"fest\"><option>Normal</option><option>Strong</option><option>Off</option></select></div>\n<div><label for=\"cyc\">You order every</label><select id=\"cyc\"><option value=\"1\">1 week</option><option value=\"2\">2 weeks</option><option value=\"4\">4 weeks</option></select></div></div>\n<div class=\"row2\"><div><label for=\"bud\">Cash budget, BDT (optional)</label><input id=\"bud\" type=\"number\" min=\"0\" step=\"1000\" placeholder=\"e.g. 250000\"></div>\n<div><label for=\"lang\">Supplier messages in</label><select id=\"lang\"><option>English</option><option>Bangla</option></select></div></div>\n<div class=\"btns\"><button id=\"go\" class=\"primary\">Build forecast</button><button id=\"sample\">Load sample</button><button id=\"clear\">Clear</button></div>\n</div>\n<div id=\"out\"><div class=\"glass empty\"><b>Your reorder dashboard appears here</b>Load the sample (16 products of a fictional Dhaka grocery shop, 12 weeks of sales) or paste your own CSV, then press Build forecast.</div></div>\n</div>\n<div id=\"out2\" style=\"margin-top:6px\"></div>\n<div class=\"note\"><b>Free-model demo.</b> This public demo runs on free AI models (Groq gpt-oss and OpenRouter free models), so accuracy is limited. With paid, better models the output is much better.<br>নোট: এই ডেমোতে ফ্রি AI মডেল ব্যবহার করা হয়েছে, তাই নির্ভুলতা সীমিত। পেইড ও উন্নত মডেল ব্যবহার করলে আউটপুট অনেক ভালো হবে।</div>\n<div class=\"foot\"><a class=\"p\" href=\"https://saizul.com/ai-automation-projects/\" target=\"_blank\" rel=\"noopener\">More live demos</a><a href=\"https://saizul.com/contact/\" target=\"_blank\" rel=\"noopener\">Build this for my business</a><a href=\"https://github.com/saizul/n8n-ai-inventory-demand-forecast\" target=\"_blank\" rel=\"noopener\">Workflows on GitHub</a></div>\n<p class=\"small muted\" style=\"margin-top:14px\">Built with self-hosted n8n (5 connected workflows: main, 3 sub-workflows and a form entry) and free AI models by Saizul Amin. All sample data is fictional.</p>\n</div><script>\nconst $ = s => document.querySelector(s);\nconst esc = s => String(s ?? '').replace(/[&<>\"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;'}[c]));\nconst arr = x => Array.isArray(x) ? x : (x ? [x] : []);\nfunction copyText(t, btn){\n  const done = () => { if (btn) { const o = btn.textContent; btn.textContent = 'Copied'; setTimeout(() => btn.textContent = o, 1400); } };\n  try { if (navigator.clipboard && window.isSecureContext) { navigator.clipboard.writeText(t).then(done, fallback); return; } } catch (e) {}\n  fallback();\n  function fallback(){ const ta = document.createElement('textarea'); ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select();\n    try { document.execCommand('copy'); done(); } catch (e) { if (btn) btn.textContent = 'Select and copy'; } ta.remove(); }\n}\nfunction runSteps(labels){\n  const box = $('#out'); let i = 0, t0 = Date.now();\n  box.innerHTML = '<div class=\"card empty\"><b>Running 4 connected workflows</b><span id=\"elapsed\">0 s</span><ul class=\"steps\">' + labels.map((l, k) => '<li id=\"st' + k + '\"><span class=\"dot\"></span>' + esc(l) + '</li>').join('') + '</ul></div>';\n  const tick = () => { const s = Math.round((Date.now() - t0) / 1000); const e = $('#elapsed'); if (e) e.textContent = s + ' s · free models can take 20-90 s';\n    const want = Math.min(labels.length - 1, Math.floor(s / 9));\n    while (i <= want) { const li = $('#st' + i); if (li) { li.className = 'on'; if (i > 0) $('#st' + (i - 1)).className = 'done'; } i++; } };\n  tick(); return setInterval(tick, 1000);\n}\nasync function callApi(url, body){\n  const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });\n  let j; try { j = await r.json(); } catch (e) { throw new Error('The demo server did not answer correctly (HTTP ' + r.status + '). Please try again in a minute.'); }\n  if (!j || j.ok === false) throw new Error((j && j.error) || 'Something went wrong. Please try again.');\n  return j;\n}\nfunction donut(parts, size){\n  size = size || 150; const tot = parts.reduce((a, p) => a + p.v, 0) || 1; const r = size / 2 - 14, c = 2 * Math.PI * r; let off = 0;\n  let s = '<svg viewBox=\"0 0 ' + size + ' ' + size + '\" width=\"' + size + '\" height=\"' + size + '\" role=\"img\"><circle cx=\"' + size/2 + '\" cy=\"' + size/2 + '\" r=\"' + r + '\" fill=\"none\" stroke=\"#eef1f6\" stroke-width=\"18\"/>';\n  for (const p of parts) { if (!p.v) continue; const len = c * p.v / tot;\n    s += '<circle cx=\"' + size/2 + '\" cy=\"' + size/2 + '\" r=\"' + r + '\" fill=\"none\" stroke=\"' + p.c + '\" stroke-width=\"18\" stroke-dasharray=\"' + len + ' ' + (c - len) + '\" stroke-dashoffset=\"' + (-off) + '\" transform=\"rotate(-90 ' + size/2 + ' ' + size/2 + ')\"/>'; off += len; }\n  return s + '</svg>';\n}\nfunction legend(parts){ return '<div style=\"display:flex;flex-direction:column;gap:6px;font-size:13px\">' + parts.map(p => '<span><span style=\"display:inline-block;width:10px;height:10px;border-radius:3px;background:' + p.c + ';margin-right:7px\"></span>' + esc(p.l) + ' <b style=\"color:#0f1b2d\">' + p.v + '</b></span>').join('') + '</div>'; }\n\nconst API = 'https://n8n.saizul.com/webhook/inventory-forecast-api';\nconst SAMPLE = \"sku,name,category,supplier,unit_cost,unit_price,on_hand,on_order,lead_time_days,moq,2026-09-20,2026-09-27,2026-10-04,2026-10-11,2026-10-18,2026-10-25,2026-11-01,2026-11-08,2026-11-15,2026-11-22,2026-11-29,2026-12-06\\nDAT-PRM-500,Premium dates 500g,Dates & dry fruits,Chattogram Dates House,420,560,38,0,21,50,12,12,14,12,14,14,13,15,13,15,14,14\\nDAT-MAB-1K,Mabroom dates 1kg,Dates & dry fruits,Chattogram Dates House,780,990,22,0,21,20,5,6,5,5,6,7,6,6,7,6,7,7\\nDRY-RAI-250,Raisins 250g,Dates & dry fruits,Chattogram Dates House,150,200,64,0,21,40,11,11,11,13,11,12,12,12,12,11,11,11\\nLEN-MSR-1K,Red lentils (masoor) 1kg,Lentils & chickpeas,Karwan Bazar Wholesale,105,135,210,0,4,50,101,97,95,103,101,99,113,112,101,111,111,122\\nCHK-PEA-1K,Chickpeas (chola) 1kg,Lentils & chickpeas,Karwan Bazar Wholesale,95,125,55,0,4,50,44,40,47,38,41,45,38,42,37,44,45,43\\nSUG-WHT-1K,Sugar 1kg,Sugar & flour,Karwan Bazar Wholesale,118,135,170,0,4,50,150,132,144,141,141,137,149,153,137,143,123,145\\nATA-WHT-2K,Atta (wheat flour) 2kg,Sugar & flour,Karwan Bazar Wholesale,120,150,340,0,4,40,83,89,86,76,78,83,71,214,74,73,72,85\\nRIC-MIN-5K,Miniket rice 5kg,Rice,Karwan Bazar Wholesale,360,410,230,0,4,20,84,86,90,100,83,91,93,100,99,100,87,90\\nRIC-CHG-1K,Chinigura rice 1kg,Rice,Karwan Bazar Wholesale,140,175,110,0,4,20,29,33,33,27,28,28,28,30,31,28,26,29\\nOIL-SOY-5L,Soybean oil 5L,Edible oil,Dhaka Oil Distributors,820,905,120,96,5,24,66,69,75,71,68,70,71,61,75,73,74,73\\nSPC-GRM-100,Garam masala 100g,Spices,Old Dhaka Spice Traders,85,120,40,0,7,24,26,26,24,28,24,24,25,25,26,24,24,25\\nSEM-LAC-200,Laccha semai 200g,Vermicelli & dessert,Old Dhaka Spice Traders,45,65,310,0,7,48,13,14,12,15,14,13,13,13,14,13,15,16\\nMLK-PWD-500,Milk powder 500g,Dairy,Gazipur Dairy & Beverages,390,450,165,0,6,24,80,78,69,67,69,66,74,61,57,69,60,53\\nBEV-SHR-750,Rose sherbet syrup 750ml,Beverages,Gazipur Dairy & Beverages,230,290,26,0,6,24,11,10,11,12,12,12,10,11,10,12,11,12\\nSNK-CHN-200,Chanachur 200g,Snacks,Tongi FMCG Supply,55,75,34,0,5,48,56,54,62,65,63,62,62,61,54,0,56,51\\nSOP-BTH-100,Bath soap 100g,Personal care,Tongi FMCG Supply,38,50,185,0,5,72,4,4,4,4,4,4,4,4,4,4,4,4\";\n$('#sample').onclick = () => { $('#csv').value = SAMPLE; $('#shop').value = 'Mirpur Fresh Mart'; $('#bud').value = '250000'; };\n$('#clear').onclick = () => { $('#csv').value = ''; };\nconst ST = { 'Stockout risk': 'st-risk', 'Order now': 'st-now', 'Order next cycle': 'st-next', 'Overstock': 'st-over', 'OK': 'st-ok' };\nconst SC = { 'Stockout risk': '#e0484e', 'Order now': '#e6a019', 'Order next cycle': '#3b7ddd', 'Overstock': '#8e6cf0', 'OK': '#22a45d' };\nconst tk = v => 'BDT ' + Math.round(v).toLocaleString('en-US');\nconst nf = v => Math.round(v).toLocaleString('en-US');\nconst dm = s => { const d = new Date(s + 'T00:00:00Z'); return d.getUTCDate() + ' ' + ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getUTCMonth()]; };\nlet LAST = null;\n$('#go').onclick = async () => {\n  const btn = $('#go'); btn.disabled = true; btn.textContent = 'Forecasting…';\n  $('#out2').innerHTML = '';\n  const timer = runSteps(['Validating the CSV', 'SW1 · Forecast, safety stock and reorder points (code)', 'SW2 · AI explains anomalies and risks', 'SW3 · Purchase orders and supplier messages', 'Building the dashboard']);\n  try {\n    const j = await callApi(API, { shop: $('#shop').value, csv: $('#csv').value, service: $('#svc').value, horizon: $('#hz').value, festival: $('#fest').value, cycle: $('#cyc').value, budget: $('#bud').value, language: $('#lang').value });\n    clearInterval(timer); LAST = j.result; render(j.result);\n  } catch (e) { clearInterval(timer); $('#out').innerHTML = '<div class=\"err\">' + esc(e.message) + '</div>'; }\n  btn.disabled = false; btn.textContent = 'Build forecast';\n};\nfunction lineChart(r){\n  const H = r.series.hist, F = r.series.fc, B = r.series.fc_base, L = r.series.hist_weeks.concat(r.series.fc_weeks);\n  const n = L.length, W = 720, Hh = 250, pl = 46, pr = 14, pt = 16, pb = 34;\n  const max = Math.max(1, ...H, ...F) * 1.12, X = i => pl + i * (W - pl - pr) / (n - 1), Y = v => pt + (1 - v / max) * (Hh - pt - pb);\n  let s = '<svg viewBox=\"0 0 ' + W + ' ' + Hh + '\" width=\"100%\" role=\"img\" aria-label=\"Weekly units, history and forecast\">';\n  r.events.forEach((e, ei) => { const a = L.findIndex(w => w >= e.start_week), b = L.findIndex(w => w > e.end); const i0 = a < 0 ? n - 1 : a, i1 = b < 0 ? n - 1 : b - 1; if (i1 < i0) return;\n    const right = X(i0) > W * 0.8;\n    s += '<rect x=\"' + (X(i0) - 6) + '\" y=\"' + pt + '\" width=\"' + (X(i1) - X(i0) + 12) + '\" height=\"' + (Hh - pt - pb) + '\" fill=\"rgba(48,209,88,' + (ei ? '.16' : '.10') + ')\"/><text x=\"' + (right ? X(i1) + 4 : X(i0) - 2) + '\" y=\"' + (pt + 12 + ei * 14) + '\" font-size=\"11\" fill=\"#1f8a3d\" text-anchor=\"' + (right ? 'end' : 'start') + '\">' + esc(e.name) + '</text>'; });\n  for (let k = 0; k <= 4; k++) { const v = max * k / 4; s += '<line x1=\"' + pl + '\" x2=\"' + (W - pr) + '\" y1=\"' + Y(v) + '\" y2=\"' + Y(v) + '\" stroke=\"#eef1f6\"/><text x=\"' + (pl - 6) + '\" y=\"' + (Y(v) + 4) + '\" font-size=\"10.5\" fill=\"#8a97aa\" text-anchor=\"end\">' + nf(v) + '</text>'; }\n  const xn = H.length - 1;\n  s += '<line x1=\"' + X(xn) + '\" x2=\"' + X(xn) + '\" y1=\"' + pt + '\" y2=\"' + (Hh - pb) + '\" stroke=\"#c0c9d8\" stroke-dasharray=\"3 4\"/><text x=\"' + (X(xn) + 4) + '\" y=\"' + (Hh - pb - 6) + '\" font-size=\"10.5\" fill=\"#5b6b80\">forecast starts</text>';\n  const pts = (arr, off) => arr.map((v, i) => X(i + off) + ',' + Y(v)).join(' ');\n  s += '<polyline fill=\"none\" stroke=\"#b7c1d1\" stroke-width=\"2\" stroke-dasharray=\"2 4\" points=\"' + X(xn) + ',' + Y(H[xn]) + ' ' + pts(B, H.length) + '\"/>';\n  s += '<polyline fill=\"none\" stroke=\"#5e5ce6\" stroke-width=\"3\" stroke-dasharray=\"7 5\" stroke-linejoin=\"round\" points=\"' + X(xn) + ',' + Y(H[xn]) + ' ' + pts(F, H.length) + '\"/>';\n  s += '<polyline fill=\"none\" stroke=\"#0a84ff\" stroke-width=\"3\" stroke-linejoin=\"round\" points=\"' + pts(H, 0) + '\"/>';\n  L.forEach((w, i) => { if (i % 2 === 0) s += '<text x=\"' + X(i) + '\" y=\"' + (Hh - 12) + '\" font-size=\"10.5\" fill=\"#5b6b80\" text-anchor=\"middle\">' + dm(w) + '</text>'; });\n  return s + '</svg><div class=\"legend\"><span style=\"--c:#0a84ff\">Actual units</span><span style=\"--c:#5e5ce6\">Forecast with Ramadan / Eid uplift</span><span style=\"--c:#b7c1d1\">Forecast without festival</span></div>';\n}\nfunction coverBars(items){\n  const rows = items.slice().sort((a, b) => a.cover - b.cover), W = 720, rh = 24, Hh = rows.length * rh + 26, pl = 190, maxW = 20;\n  const X = v => pl + Math.min(v, maxW) / maxW * (W - pl - 60);\n  let s = '<svg viewBox=\"0 0 ' + W + ' ' + Hh + '\" width=\"100%\" role=\"img\" aria-label=\"Weeks of cover by product\">';\n  for (const t of [0, 4, 8, 12, 16, 20]) s += '<line x1=\"' + X(t) + '\" x2=\"' + X(t) + '\" y1=\"4\" y2=\"' + (Hh - 20) + '\" stroke=\"#eef1f6\"/><text x=\"' + X(t) + '\" y=\"' + (Hh - 6) + '\" font-size=\"10.5\" fill=\"#8a97aa\" text-anchor=\"middle\">' + t + (t === 20 ? '+ wk' : '') + '</text>';\n  rows.forEach((it, i) => { const y = i * rh + 6;\n    s += '<text x=\"0\" y=\"' + (y + 13) + '\" font-size=\"12\" fill=\"#2b3a52\">' + esc(it.name.length > 26 ? it.name.slice(0, 25) + '…' : it.name) + '</text>';\n    s += '<rect x=\"' + pl + '\" y=\"' + y + '\" width=\"' + Math.max(3, X(it.cover) - pl) + '\" height=\"15\" rx=\"4\" fill=\"' + SC[it.status] + '\"/>';\n    s += '<line x1=\"' + X(it.lead / 7) + '\" x2=\"' + X(it.lead / 7) + '\" y1=\"' + (y - 2) + '\" y2=\"' + (y + 17) + '\" stroke=\"#0f1b2d\" stroke-width=\"2\"/>';\n    s += '<text x=\"' + (Math.max(X(it.cover), X(it.lead / 7)) + 6) + '\" y=\"' + (y + 12) + '\" font-size=\"11\" fill=\"#5b6b80\">' + it.cover + ' wk</text>'; });\n  return s + '</svg><div class=\"legend\"><span style=\"--c:#0f1b2d\">Supplier lead time</span><span style=\"--c:#e0484e\">Stockout risk</span><span style=\"--c:#e6a019\">Order now</span><span style=\"--c:#3b7ddd\">Order next cycle</span><span style=\"--c:#8e6cf0\">Overstock</span><span style=\"--c:#22a45d\">OK</span></div>';\n}\nfunction spark(it){\n  const v = it.hist.concat(it.fc.map(f => f.qty)), n = v.length, W = 130, Hh = 30, mx = Math.max(1, ...v), X = i => 2 + i * (W - 4) / (n - 1), Y = x => Hh - 3 - x / mx * (Hh - 6), h = it.hist.length;\n  const p = (a, o) => a.map((x, i) => X(i + o).toFixed(1) + ',' + Y(x).toFixed(1)).join(' ');\n  let s = '<svg class=\"spark\" viewBox=\"0 0 ' + W + ' ' + Hh + '\" width=\"' + W + '\" height=\"' + Hh + '\"><polyline fill=\"none\" stroke=\"#0a84ff\" stroke-width=\"1.6\" points=\"' + p(it.hist, 0) + '\"/><polyline fill=\"none\" stroke=\"#5e5ce6\" stroke-width=\"1.6\" stroke-dasharray=\"3 2\" points=\"' + p(v.slice(h - 1), h - 1) + '\"/>';\n  for (const a of it.anomalies) { const i = it.hist_weeks.indexOf(a.week); if (i >= 0) s += '<circle cx=\"' + X(i) + '\" cy=\"' + Y(it.hist[i]) + '\" r=\"2.8\" fill=\"#e0484e\"/>'; }\n  return s + '</svg>';\n}\nfunction poCsv(r){\n  const q = v => '\"' + String(v ?? '').replace(/\"/g, '\"\"') + '\"';\n  const rows = [['PO number', 'Supplier', 'SKU', 'Product', 'Quantity', 'Unit cost (BDT)', 'Line total (BDT)', 'Needed by', 'Status']];\n  for (const s of r.po.suppliers) for (const l of s.lines) rows.push([s.po_no, s.supplier, l.sku, l.name, l.qty, l.unit_cost, l.cost, s.needed_by, l.status]);\n  return rows.map(x => x.map(q).join(',')).join('\\n');\n}\nfunction download(name, text){ const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'text/csv;charset=utf-8' })); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); }\nfunction render(r){\n  const k = r.kpi, ins = r.insight || {}, po = r.po;\n  let h = '<div class=\"kpis\"><div class=\"kpi\"><div class=\"v\" style=\"color:#d93a3f\">' + k.stockout_risk + '</div><div class=\"l\">Stockout risk</div></div>' +\n    '<div class=\"kpi\"><div class=\"v\" style=\"color:#c27c0e\">' + k.order_now + '</div><div class=\"l\">Order now (incl. risk)</div></div>' +\n    '<div class=\"kpi\"><div class=\"v\">' + nf(po.total_now / 1000) + 'k</div><div class=\"l\">Cash needed now, BDT</div></div>' +\n    '<div class=\"kpi\"><div class=\"v\" style=\"color:#5b3cc4\">' + k.overstock + '</div><div class=\"l\">Overstock / slow</div></div></div>';\n  h += '<div class=\"card\"><h3>AI summary <small>' + esc(r.shop) + ' · ' + r.items.length + ' products · plan date ' + esc(r.plan_date) + '</small></h3><p style=\"margin:0 0 6px;line-height:1.6\">' + esc(ins.summary_en) + '</p><p class=\"muted\" style=\"margin:0;line-height:1.6\">' + esc(ins.summary_bn) + '</p></div>';\n  h += '<div class=\"card\"><h3>Total weekly units <small>history and ' + r.horizon + '-week forecast, service level ' + r.service + '%</small></h3>' + lineChart(r) + '</div>';\n  h += '<div class=\"card\"><h3>Weeks of stock cover <small>bar shorter than the black lead-time line = you run out before a new order arrives</small></h3>' + coverBars(r.items) + '</div>';\n  $('#out').innerHTML = h; h = '';\n  h += '<div class=\"card\"><h3>Reorder plan <small>every number calculated in code</small></h3><div class=\"tbl\"><table><tr><th>Product</th><th>12 wk + forecast</th><th class=\"num\">Avg / wk</th><th class=\"num\">On hand</th><th class=\"num\">Cover</th><th class=\"num\">SS / ROP</th><th>Status</th><th class=\"num\">Order</th><th class=\"num\">Cash</th></tr>' +\n    r.items.map(it => '<tr><td style=\"min-width:200px\"><b>' + esc(it.name) + '</b><div class=\"muted small\">' + esc(it.sku) + ' · ' + esc(it.supplier) + ' · lead ' + it.lead + ' d</div></td><td>' + spark(it) + '</td><td class=\"num\">' + it.base + '<div class=\"muted small\">' + (it.trend_pct > 0 ? '+' : '') + it.trend_pct + '%/wk</div></td><td class=\"num\">' + nf(it.on_hand) + (it.on_order ? '<div class=\"muted small\">+' + nf(it.on_order) + ' coming</div>' : '') + '</td><td class=\"num\">' + it.cover + ' wk</td><td class=\"num\">' + nf(it.ss) + ' / ' + nf(it.rop) + '</td><td><span class=\"st ' + ST[it.status] + '\">' + esc(it.status) + '</span>' + (it.stockout_date ? '<div class=\"muted small\">runs out ~' + dm(it.stockout_date) + '</div>' : '') + (it.prebuy ? '<div class=\"muted small\">' + esc(it.prebuy_event) + ': +' + nf(it.prebuy) + ' by ' + dm(it.prebuy_by) + '</div>' : '') + '</td><td class=\"num\"><b>' + (it.qty ? nf(it.qty) : '-') + '</b></td><td class=\"num\">' + (it.qty ? nf(it.cash) : '-') + '</td></tr>').join('') + '</table></div></div>';\n  const AN = arr(ins.anomalies), SL = arr(ins.slow_movers), RK = arr(ins.stockout_risks);\n  h += '<div class=\"two\"><div class=\"card\"><h3>Anomalies explained <small>detected in code, explained by AI</small></h3>' + (AN.length ? '<ul class=\"clean\">' + AN.map(a => '<li><b>' + esc(a.name) + '</b> <span class=\"muted small\">' + esc(a.week) + ' · ' + esc(a.type) + '</span><br>' + esc(a.explanation) + '<br><span class=\"muted small\">Action: ' + esc(a.action) + '</span></li>').join('') + '</ul>' : '<p class=\"muted small\">No unusual weeks found.</p>') + '</div>' +\n    '<div class=\"card\"><h3>Stockout risks</h3>' + (RK.length ? '<ul class=\"clean\">' + RK.map(a => '<li><b>' + esc(a.name) + '</b>: ' + esc(a.why) + '<br><span class=\"muted small\">Action: ' + esc(a.action) + '</span></li>').join('') + '</ul>' : '<p class=\"muted small\">No product runs out before its next delivery.</p>') + '</div></div>';\n  h += '<div class=\"two\"><div class=\"card\"><h3>Slow movers and overstock</h3>' + (SL.length ? '<ul class=\"clean\">' + SL.map(a => '<li><b>' + esc(a.name) + '</b>: ' + esc(a.why) + '<br><span class=\"muted small\">Action: ' + esc(a.action) + '</span></li>').join('') + '</ul>' : '<p class=\"muted small\">No slow movers.</p>') + '</div>' +\n    '<div class=\"card\"><h3>This week\\'s actions</h3><ul class=\"clean\">' + arr(ins.actions).map(a => '<li><span class=\"chip ' + (a.priority === 'High' ? 'neg' : a.priority === 'Medium' ? 'mix' : 'neu') + '\">' + esc(a.priority) + '</span> ' + esc(a.action) + ' <span class=\"muted small\">(' + esc(a.owner) + ')</span></li>').join('') + '</ul></div></div>';\n  const pct = po.budget ? Math.min(100, Math.round(po.total_now / po.budget * 100)) : 0;\n  h += '<div class=\"card\"><h3>Purchase orders by supplier <small>' + po.suppliers.length + ' POs · ' + tk(po.total_now) + '</small></h3>' +\n    (po.budget ? '<div class=\"small\">Cash budget ' + tk(po.budget) + ' · used ' + pct + '%' + (po.over_budget ? ' · <b style=\"color:#d93a3f\">urgent orders exceed the budget</b>' : '') + '</div><div class=\"bud\"><i style=\"width:' + pct + '%;background:' + (po.over_budget ? '#e0484e' : '#22a45d') + '\"></i></div>' : '') +\n    '<div style=\"text-align:right;margin:6px 0\"><button class=\"sm\" id=\"dlpo\">Download PO CSV</button></div>' +\n    po.suppliers.map((s, i) => '<div class=\"po\"><h4>' + esc(s.supplier) + ' <span class=\"muted small\">' + esc(s.po_no) + ' · needed by ' + esc(s.needed_by) + ' · ' + tk(s.total) + '</span></h4><div class=\"tbl\"><table><tr><th>Product</th><th class=\"num\">Qty</th><th class=\"num\">Unit cost</th><th class=\"num\">Total</th><th>Why</th></tr>' +\n      s.lines.map(l => '<tr><td>' + esc(l.name) + ' <span class=\"muted small\">' + esc(l.sku) + '</span></td><td class=\"num\">' + nf(l.qty) + '</td><td class=\"num\">' + nf(l.unit_cost) + '</td><td class=\"num\">' + nf(l.cost) + '</td><td><span class=\"st ' + ST[l.status] + '\">' + esc(l.status) + '</span></td></tr>').join('') + '</table></div>' +\n      '<div class=\"two\" style=\"margin-top:6px\"><div><b class=\"small\">Email</b><div class=\"msg\">' + esc('Subject: ' + s.email_subject + '\\n\\n' + s.email_body) + '</div><button class=\"sm cp\" style=\"margin-top:6px\" data-k=\"e' + i + '\">Copy email</button></div>' +\n      '<div><b class=\"small\">WhatsApp</b><div class=\"msg\">' + esc(s.whatsapp) + '</div><button class=\"sm cp\" style=\"margin-top:6px\" data-k=\"w' + i + '\">Copy WhatsApp text</button> <a class=\"small\" href=\"https://wa.me/?text=' + encodeURIComponent(s.whatsapp) + '\" target=\"_blank\" rel=\"noopener\">Open in WhatsApp</a></div></div></div>').join('') +\n    (po.festival.length ? '<h3 style=\"margin-top:16px\">Festival stock build <small>extra units above normal demand for ' + esc([...new Set(po.festival.map(l => l.event))].join(', ')) + ' · ' + tk(po.total_festival) + '</small></h3><div class=\"tbl\"><table><tr><th>Product</th><th>Supplier</th><th class=\"num\">Extra units</th><th class=\"num\">Cash</th><th>Order by</th></tr>' + po.festival.map(l => '<tr><td>' + esc(l.name) + ' <span class=\"muted small\">' + esc(l.event) + '</span></td><td>' + esc(l.supplier) + '</td><td class=\"num\">' + nf(l.qty) + '</td><td class=\"num\">' + nf(l.cost) + '</td><td>' + esc(dm(l.order_by)) + '</td></tr>').join('') + '</table></div>' : '') +\n    (po.planned.length ? '<h3 style=\"margin-top:16px\">Planned for the next order cycle <small>not in this week\\'s POs</small></h3><div class=\"tbl\"><table><tr><th>Product</th><th>Supplier</th><th class=\"num\">Qty</th><th class=\"num\">Cash</th></tr>' + po.planned.map(l => '<tr><td>' + esc(l.name) + '</td><td>' + esc(l.supplier) + '</td><td class=\"num\">' + nf(l.qty) + '</td><td class=\"num\">' + nf(l.cost) + '</td></tr>').join('') + '</table></div>' : '') +\n    (po.deferred.length ? '<h3 style=\"margin-top:16px\">Deferred by the cash budget</h3><div class=\"tbl\"><table><tr><th>Product</th><th>Supplier</th><th class=\"num\">Qty</th><th class=\"num\">Cash</th></tr>' + po.deferred.map(l => '<tr><td>' + esc(l.name) + '</td><td>' + esc(l.supplier) + '</td><td class=\"num\">' + nf(l.qty) + '</td><td class=\"num\">' + nf(l.cost) + '</td></tr>').join('') + '</table></div>' : '') + '</div>';\n  h += '<p class=\"small muted\">Stock on hand ' + tk(k.inventory_value) + ' at cost · forecast revenue next 4 weeks ' + tk(k.revenue_4w) + ' · festival dates are approximate (moon sighting) · engine: ' + esc(r.engine) + ' · ' + esc(r.seconds) + ' s</p>';\n  $('#out2').innerHTML = h;\n  document.querySelectorAll('.cp').forEach(b => b.onclick = () => { const s = r.po.suppliers[+b.dataset.k.slice(1)]; copyText(b.dataset.k[0] === 'e' ? 'Subject: ' + s.email_subject + '\\n\\n' + s.email_body : s.whatsapp, b); });\n  $('#dlpo').onclick = () => download('purchase-orders-' + r.plan_date + '.csv', poCsv(r));\n}\n</script></body></html>",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "text/html; charset=utf-8"
+              },
+              {
+                "name": "Cache-Control",
+                "value": "public, max-age=300"
+              }
+            ]
+          }
+        }
+      },
+      "id": "a5003f1c-0942-5158-8f89-55b6a98bf669",
+      "name": "Serve the web UI",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        220,
+        -380
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "inventory-forecast-api",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      },
+      "id": "6091efce-7986-5daf-b8df-8c73b99ac322",
+      "name": "Web UI API (POST)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        200
+      ],
+      "webhookId": "7a8be1d2-b17f-579a-9dc4-dc37ade74bf2"
+    },
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "id": "449b27c3-e5ee-5417-a7e2-fac39ca5e516",
+      "name": "Called by the form entry workflow",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst esc = s => String(s ?? '').replace(/[&<>\"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;'}[c]));\nconst pick = (o, ...keys) => { for (const k of keys) { if (o && o[k] !== undefined && o[k] !== null && o[k] !== '') return o[k]; } return ''; };\nconst clip = (s, n) => String(s ?? '').slice(0, n);\nfunction gtext(r){\n  if (r && r.error) throw new Error('The free AI model is busy right now (' + clip(JSON.stringify(r.error), 160) + '). Please try again in a minute.');\n  const m = (((r || {}).choices || [])[0] || {}).message;\n  if (!m) throw new Error('The free AI model did not answer (' + clip(JSON.stringify(r), 160) + '). Please try again in a minute.');\n  let t = m.content; if (Array.isArray(t)) t = t.map(x => x.text || '').join('');\n  t = String(t || '').replace(/【[^】]*】/g, '').trim();\n  if (!t) throw new Error('The free AI model returned an empty answer. Please try again.');\n  return t;\n}\nfunction gjson(r){\n  const t = gtext(r).replace(/^```(?:json)?\\s*/i, '').replace(/```\\s*$/, '').trim();\n  try { return JSON.parse(t); } catch (e) {\n    const a = t.indexOf('{'), b = t.lastIndexOf('}');\n    if (a >= 0 && b > a) { try { return JSON.parse(t.slice(a, b + 1)); } catch (e2) {} }\n    throw new Error('The free AI model answered in a broken format. Please press back and try again.');\n  }\n}\nfunction gsources(r){\n  const m = ((((r || {}).choices) || [])[0] || {}).message || {}; const out = [];\n  for (const t of (m.executed_tools || [])) {\n    for (const x of String(t.output || '').matchAll(/【\\d+†([^†】]+)†([^】\\s]+)】/g)) {\n      const d = x[2].trim(); const title = x[1].replace(/\\s*L\\d+:\\s*/g, ' ').replace(/\\\\\\|/g, '|').replace(/\\s+/g, ' ').trim();\n      if (/^[a-z0-9.-]+\\.[a-z]{2,}$/i.test(d) && !out.find(o => o.title === title)) out.push({ title, uri: 'https://' + d });\n    }\n  }\n  return out;\n}\nconst arr = x => Array.isArray(x) ? x : (x ? [x] : []);\nconst CARD = 'style=\"background:#fff;border:1px solid #e6ebf3;border-radius:18px;padding:18px 20px;margin:14px 0;text-align:left;box-shadow:0 12px 32px -20px rgba(16,40,90,.28);color:#2b3a52;line-height:1.55\"';\nconst H = (t) => '<h3 style=\"margin:18px 0 8px;font-size:16.5px;font-weight:700;letter-spacing:-.01em;color:#0f1b2d;text-align:left\">' + t + '</h3>';\nconst P = (t) => '<p style=\"margin:7px 0;text-align:left;line-height:1.6;color:#2b3a52\">' + t + '</p>';\nconst UL = (a) => '<ul style=\"text-align:left;margin:8px 0 8px 20px;line-height:1.6;color:#2b3a52\">' + arr(a).map(x => '<li>' + esc(typeof x === 'object' ? JSON.stringify(x) : x) + '</li>').join('') + '</ul>';\nconst BADGE = (t, c) => '<span style=\"display:inline-block;padding:5px 12px;border-radius:999px;background:' + c + ';color:#fff;font-size:12.5px;font-weight:650;letter-spacing:.01em;box-shadow:0 6px 16px -8px ' + c + '\">' + esc(t) + '</span>';\nconst TABLE = (rows) => '<table style=\"width:100%;border-collapse:collapse;font-size:14.5px;text-align:left;margin-top:8px\">' + rows.map(r => '<tr><td style=\"color:#5b6b80;padding:9px 12px 9px 0;vertical-align:top;border-top:1px solid #eef2f7;width:38%\">' + esc(r[0]) + '</td><td style=\"padding:9px 0;border-top:1px solid #eef2f7;color:#0f1b2d;font-weight:600\">' + esc(r[1]) + '</td></tr>').join('') + '</table>';\nconst GRID = (head, rows) => '<div style=\"overflow-x:auto;border:1px solid #e6ebf3;border-radius:14px;margin-top:8px\"><table style=\"width:100%;border-collapse:collapse;background:#fff;font-size:13.5px;text-align:left\"><tr style=\"background:#f3f6fb\">' + head.map(h => '<th style=\"padding:10px 12px;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:#5b6b80;font-weight:650\">' + esc(h) + '</th>').join('') + '</tr>' + rows.map(r => '<tr>' + r.map(c => '<td style=\"padding:10px 12px;border-top:1px solid #eef2f7;vertical-align:top;color:#0f1b2d\">' + c + '</td>').join('') + '</tr>').join('') + '</table></div>';\nconst LANG = l => /bang|বাং/i.test(String(l)) ? 'Bangla written in Bengali script (বাংলা অক্ষরে), never Banglish/Latin letters' : 'English';\nconst BLOG = t => String(t || '').split(/\\n/).map(l => l.trim()).filter(Boolean).map(l => /^#{1,4} /.test(l) ? '<h4 style=\"margin:12px 0 4px;text-align:left\">' + esc(l.replace(/^#+ /, '')) + '</h4>' : P(esc(l))).join('');\nconst nl2br = s => esc(s).replace(/\\n/g, '<br>');\nconst NOTE = '<div style=\"margin:22px 0 6px;padding:14px 16px;border-radius:16px;background:linear-gradient(180deg,#fffaf0,#fff6e0);border:1px solid #f3d995;font-size:13px;text-align:left;line-height:1.6;color:#6b4e00\"><b style=\"display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#b26a00;margin-bottom:4px\">Free-model demo</b>Note: this public demo runs on free AI models, so accuracy is limited. With paid, better models the output is much better.<br>নোট: এই ডেমোতে ফ্রি AI মডেল ব্যবহার করা হয়েছে, তাই নির্ভুলতা সীমিত। পেইড ও উন্নত মডেল ব্যবহার করলে আউটপুট অনেক ভালো হবে।</div>';\nconst FOOT = NOTE + '<div style=\"margin-top:18px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center\"><a href=\"https://saizul.com/ai-automation-projects/\" target=\"_blank\" style=\"padding:10px 16px;border-radius:999px;background:linear-gradient(135deg,#0a84ff,#5e5ce6);color:#fff;font-weight:600;font-size:14px;text-decoration:none\">More live demos</a><a href=\"https://saizul.com/contact/\" target=\"_blank\" style=\"padding:10px 16px;border-radius:999px;background:#fff;border:1px solid #d5ddea;color:#0f1b2d;font-weight:600;font-size:14px;text-decoration:none\">Build this for my business</a></div><p style=\"margin-top:14px;font-size:12px;color:#8a97aa;text-align:center;line-height:1.55\">Built with self-hosted n8n + free AI models (Groq gpt-oss / OpenRouter :free) by Saizul Amin. All data is sample/fake. In production this connects to your real channels, CRM and systems.</p>';\n\nconst sd = $getWorkflowStaticData('global');\nconst _now = new Date(Date.now() + 6 * 3600e3).toISOString();\nconst hour = _now.slice(0, 13), day = _now.slice(0, 10);\nif (!sd.rl || sd.rl.h !== hour) sd.rl = { h: hour, n: 0 };\nif (!sd.rd || sd.rd.d !== day) sd.rd = { d: day, n: 0 };\nsd.rl.n++; sd.rd.n++;\nif (sd.rl.n > 15) throw new Error('This public demo has reached its hourly limit (free AI quota). Please try again later. / ডেমোর ঘণ্টাভিত্তিক সীমা শেষ, একটু পরে চেষ্টা করুন।');\nif (sd.rd.n > 60) throw new Error('This public demo has reached its daily limit (free AI quota). Please try again tomorrow. / আজকের সীমা শেষ, আগামীকাল চেষ্টা করুন।');\n\nconst j = $input.first().json;\nconst via = (j.headers && j.body !== undefined) ? 'api' : 'form';\nconst f = via === 'api' ? (typeof j.body === 'string' ? JSON.parse(j.body || '{}') : (j.body || {})) : j;\nconst t0 = Date.now();\n\nconst raw = String(pick(f, 'csv', 'Weekly sales history (CSV)') || '').trim().slice(0, 80000);\nif (raw.split(/\\r?\\n/).filter(l => l.trim()).length < 3) throw new Error('Please paste the sales CSV (a header row and at least 2 products) or press Load sample.');\nfunction parseCsv(t){ const rows = []; let row = [], cell = '', q = false;\n  for (let i = 0; i < t.length; i++) { const c = t[i];\n    if (q) { if (c === '\"') { if (t[i + 1] === '\"') { cell += '\"'; i++; } else q = false; } else cell += c; }\n    else if (c === '\"') q = true; else if (c === ',' || c === ';' || c === '\\t') { row.push(cell); cell = ''; }\n    else if (c === '\\n' || c === '\\r') { if (c === '\\r' && t[i + 1] === '\\n') i++; row.push(cell); rows.push(row); row = []; cell = ''; } else cell += c; }\n  row.push(cell); rows.push(row); return rows.map(r => r.map(x => x.trim())).filter(r => r.some(x => x)); }\nconst rows = parseCsv(raw);\nconst head = rows[0].map(h => h.toLowerCase().replace(/[^a-z0-9-]+/g, '_').replace(/^_+|_+$/g, ''));\nconst col = (...names) => { for (const n of names) { const i = head.indexOf(n); if (i >= 0) return i; } return -1; };\nconst C = { sku: col('sku', 'code', 'item_code', 'product_code'), name: col('name', 'product', 'item', 'product_name'), cat: col('category', 'cat', 'group'),\n  sup: col('supplier', 'vendor'), cost: col('unit_cost', 'cost', 'buy_price', 'purchase_price'), price: col('unit_price', 'price', 'sell_price', 'selling_price', 'mrp'),\n  oh: col('on_hand', 'stock', 'stock_on_hand', 'qty_on_hand', 'in_stock'), oo: col('on_order', 'incoming', 'ordered'), lead: col('lead_time_days', 'lead_time', 'lead_days', 'lead'), moq: col('moq', 'pack', 'pack_size', 'min_order') };\nconst isDate = s => /^\\d{4}-\\d{2}-\\d{2}$/.test(String(s).trim()) && !isNaN(Date.parse(String(s).trim()));\nconst wcols = rows[0].map((h, i) => (isDate(h) || /^w(k|eek)?_?\\d+$/.test(head[i])) ? i : -1).filter(i => i >= 0);\nif (C.sku < 0 && C.name < 0) throw new Error('The CSV needs a \"sku\" or \"name\" column.');\nif (C.oh < 0) throw new Error('The CSV needs an \"on_hand\" column (current stock).');\nif (wcols.length < 6) throw new Error('Please include at least 6 weekly sales columns (header = week start date like 2026-09-20, oldest first).');\nconst wsel = wcols.slice(-26);\nlet weeks;\nif (wsel.every(i => isDate(rows[0][i]))) {\n  weeks = wsel.map(i => rows[0][i].trim());\n  for (let k = 1; k < weeks.length; k++) if (weeks[k] <= weeks[k - 1]) throw new Error('Week columns must be in date order, oldest first.');\n} else {\n  const now = new Date(Date.now() + 6 * 3600e3); now.setUTCHours(0, 0, 0, 0);\n  const lastWeek = now.getTime() - (now.getUTCDay() + 7) * 864e5;\n  weeks = wsel.map((_, k) => new Date(lastWeek - (wsel.length - 1 - k) * 7 * 864e5).toISOString().slice(0, 10));\n}\nconst num = (v, d) => { const x = Number(String(v ?? '').replace(/[, ]/g, '')); return String(v ?? '').trim() !== '' && isFinite(x) && x >= 0 ? x : d; };\nconst items = [], seen = new Set();\nfor (const r of rows.slice(1, 41)) {\n  const name = clip(C.name >= 0 ? r[C.name] : r[C.sku], 60); const sku = clip((C.sku >= 0 ? r[C.sku] : '') || name, 30);\n  if (!name || seen.has(sku)) continue; seen.add(sku);\n  items.push({ sku, name, category: clip(C.cat >= 0 ? r[C.cat] : '', 40) || 'General', supplier: clip(C.sup >= 0 ? r[C.sup] : '', 60) || 'Main supplier',\n    unit_cost: num(r[C.cost], 0), unit_price: num(r[C.price], 0), on_hand: Math.round(num(r[C.oh], 0)), on_order: Math.round(C.oo >= 0 ? num(r[C.oo], 0) : 0),\n    lead: Math.max(1, Math.min(120, Math.round(C.lead >= 0 ? num(r[C.lead], 7) : 7))), moq: Math.max(1, Math.round(C.moq >= 0 ? num(r[C.moq], 1) : 1)),\n    hist: wsel.map(i => Math.round(num(r[i], 0))) });\n}\nif (items.length < 2) throw new Error('Please include at least 2 products with weekly sales numbers.');\nif (items.every(x => x.hist.every(v => v === 0))) throw new Error('All sales numbers are zero. Please check the weekly columns.');\nconst sv = String(pick(f, 'service', 'Service level') || '95').slice(0, 2); const service = ['90', '95', '98'].includes(sv) ? sv : '95';\nconst hz = parseInt(pick(f, 'horizon', 'Forecast horizon')); const horizon = [8, 12, 16].includes(hz) ? hz : 12;\nconst fest = String(pick(f, 'festival', 'Ramadan / Eid uplift') || 'Normal'); const intensity = /off/i.test(fest) ? 0 : /strong/i.test(fest) ? 1.4 : 1;\nconst cy = parseInt(pick(f, 'cycle', 'You order every')); const cycle = [1, 2, 4].includes(cy) ? cy : 1;\nconst budget = Math.round(num(pick(f, 'budget', 'Cash budget, BDT (optional)'), 0));\nconst language = /bang/i.test(pick(f, 'language', 'Supplier messages in')) ? 'Bangla' : 'English';\nconst shop = clip(String(pick(f, 'shop', 'Shop name (fictional)') || '').trim() || 'Demo shop', 80);\nreturn [{ json: { ctx: { ok: true, via, t0, shop, weeks, items, service, horizon, intensity, festival: intensity === 0 ? 'Off' : intensity > 1 ? 'Strong' : 'Normal', cycle, budget, language, truncated: rows.length - 1 > 40, models: [] } } }];\n"
+      },
+      "id": "d01bede0-02b0-5b19-a398-9cded6de8d93",
+      "name": "Start + validate",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "value": "szCsStkFcast0001",
+          "mode": "id"
+        },
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "id": "53ddd500-5951-599b-a38c-e8485055973b",
+      "name": "SW1 · Forecast engine (code)",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        440,
+        0
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "value": "szCsStkInsig0002",
+          "mode": "id"
+        },
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "id": "6be71ef3-969a-5018-b90b-be17e9603948",
+      "name": "SW2 · AI insights",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        660,
+        0
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "value": "szCsStkPurch0003",
+          "mode": "id"
+        },
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "id": "2f5c0909-2501-59bf-9c53-c4e252aa69c7",
+      "name": "SW3 · Purchase orders + messages",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        880,
+        0
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst esc = s => String(s ?? '').replace(/[&<>\"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;'}[c]));\nconst pick = (o, ...keys) => { for (const k of keys) { if (o && o[k] !== undefined && o[k] !== null && o[k] !== '') return o[k]; } return ''; };\nconst clip = (s, n) => String(s ?? '').slice(0, n);\nfunction gtext(r){\n  if (r && r.error) throw new Error('The free AI model is busy right now (' + clip(JSON.stringify(r.error), 160) + '). Please try again in a minute.');\n  const m = (((r || {}).choices || [])[0] || {}).message;\n  if (!m) throw new Error('The free AI model did not answer (' + clip(JSON.stringify(r), 160) + '). Please try again in a minute.');\n  let t = m.content; if (Array.isArray(t)) t = t.map(x => x.text || '').join('');\n  t = String(t || '').replace(/【[^】]*】/g, '').trim();\n  if (!t) throw new Error('The free AI model returned an empty answer. Please try again.');\n  return t;\n}\nfunction gjson(r){\n  const t = gtext(r).replace(/^```(?:json)?\\s*/i, '').replace(/```\\s*$/, '').trim();\n  try { return JSON.parse(t); } catch (e) {\n    const a = t.indexOf('{'), b = t.lastIndexOf('}');\n    if (a >= 0 && b > a) { try { return JSON.parse(t.slice(a, b + 1)); } catch (e2) {} }\n    throw new Error('The free AI model answered in a broken format. Please press back and try again.');\n  }\n}\nfunction gsources(r){\n  const m = ((((r || {}).choices) || [])[0] || {}).message || {}; const out = [];\n  for (const t of (m.executed_tools || [])) {\n    for (const x of String(t.output || '').matchAll(/【\\d+†([^†】]+)†([^】\\s]+)】/g)) {\n      const d = x[2].trim(); const title = x[1].replace(/\\s*L\\d+:\\s*/g, ' ').replace(/\\\\\\|/g, '|').replace(/\\s+/g, ' ').trim();\n      if (/^[a-z0-9.-]+\\.[a-z]{2,}$/i.test(d) && !out.find(o => o.title === title)) out.push({ title, uri: 'https://' + d });\n    }\n  }\n  return out;\n}\nconst arr = x => Array.isArray(x) ? x : (x ? [x] : []);\nconst CARD = 'style=\"background:#fff;border:1px solid #e6ebf3;border-radius:18px;padding:18px 20px;margin:14px 0;text-align:left;box-shadow:0 12px 32px -20px rgba(16,40,90,.28);color:#2b3a52;line-height:1.55\"';\nconst H = (t) => '<h3 style=\"margin:18px 0 8px;font-size:16.5px;font-weight:700;letter-spacing:-.01em;color:#0f1b2d;text-align:left\">' + t + '</h3>';\nconst P = (t) => '<p style=\"margin:7px 0;text-align:left;line-height:1.6;color:#2b3a52\">' + t + '</p>';\nconst UL = (a) => '<ul style=\"text-align:left;margin:8px 0 8px 20px;line-height:1.6;color:#2b3a52\">' + arr(a).map(x => '<li>' + esc(typeof x === 'object' ? JSON.stringify(x) : x) + '</li>').join('') + '</ul>';\nconst BADGE = (t, c) => '<span style=\"display:inline-block;padding:5px 12px;border-radius:999px;background:' + c + ';color:#fff;font-size:12.5px;font-weight:650;letter-spacing:.01em;box-shadow:0 6px 16px -8px ' + c + '\">' + esc(t) + '</span>';\nconst TABLE = (rows) => '<table style=\"width:100%;border-collapse:collapse;font-size:14.5px;text-align:left;margin-top:8px\">' + rows.map(r => '<tr><td style=\"color:#5b6b80;padding:9px 12px 9px 0;vertical-align:top;border-top:1px solid #eef2f7;width:38%\">' + esc(r[0]) + '</td><td style=\"padding:9px 0;border-top:1px solid #eef2f7;color:#0f1b2d;font-weight:600\">' + esc(r[1]) + '</td></tr>').join('') + '</table>';\nconst GRID = (head, rows) => '<div style=\"overflow-x:auto;border:1px solid #e6ebf3;border-radius:14px;margin-top:8px\"><table style=\"width:100%;border-collapse:collapse;background:#fff;font-size:13.5px;text-align:left\"><tr style=\"background:#f3f6fb\">' + head.map(h => '<th style=\"padding:10px 12px;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:#5b6b80;font-weight:650\">' + esc(h) + '</th>').join('') + '</tr>' + rows.map(r => '<tr>' + r.map(c => '<td style=\"padding:10px 12px;border-top:1px solid #eef2f7;vertical-align:top;color:#0f1b2d\">' + c + '</td>').join('') + '</tr>').join('') + '</table></div>';\nconst LANG = l => /bang|বাং/i.test(String(l)) ? 'Bangla written in Bengali script (বাংলা অক্ষরে), never Banglish/Latin letters' : 'English';\nconst BLOG = t => String(t || '').split(/\\n/).map(l => l.trim()).filter(Boolean).map(l => /^#{1,4} /.test(l) ? '<h4 style=\"margin:12px 0 4px;text-align:left\">' + esc(l.replace(/^#+ /, '')) + '</h4>' : P(esc(l))).join('');\nconst nl2br = s => esc(s).replace(/\\n/g, '<br>');\nconst NOTE = '<div style=\"margin:22px 0 6px;padding:14px 16px;border-radius:16px;background:linear-gradient(180deg,#fffaf0,#fff6e0);border:1px solid #f3d995;font-size:13px;text-align:left;line-height:1.6;color:#6b4e00\"><b style=\"display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#b26a00;margin-bottom:4px\">Free-model demo</b>Note: this public demo runs on free AI models, so accuracy is limited. With paid, better models the output is much better.<br>নোট: এই ডেমোতে ফ্রি AI মডেল ব্যবহার করা হয়েছে, তাই নির্ভুলতা সীমিত। পেইড ও উন্নত মডেল ব্যবহার করলে আউটপুট অনেক ভালো হবে।</div>';\nconst FOOT = NOTE + '<div style=\"margin-top:18px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center\"><a href=\"https://saizul.com/ai-automation-projects/\" target=\"_blank\" style=\"padding:10px 16px;border-radius:999px;background:linear-gradient(135deg,#0a84ff,#5e5ce6);color:#fff;font-weight:600;font-size:14px;text-decoration:none\">More live demos</a><a href=\"https://saizul.com/contact/\" target=\"_blank\" style=\"padding:10px 16px;border-radius:999px;background:#fff;border:1px solid #d5ddea;color:#0f1b2d;font-weight:600;font-size:14px;text-decoration:none\">Build this for my business</a></div><p style=\"margin-top:14px;font-size:12px;color:#8a97aa;text-align:center;line-height:1.55\">Built with self-hosted n8n + free AI models (Groq gpt-oss / OpenRouter :free) by Saizul Amin. All data is sample/fake. In production this connects to your real channels, CRM and systems.</p>';\n\nlet err = '';\nfor (const n of [\"Start + validate\", \"SW1 \\u00b7 Forecast engine (code)\", \"SW2 \\u00b7 AI insights\", \"SW3 \\u00b7 Purchase orders + messages\"]) { try { const its = $(n).all(); if (its.length && its.every(it => it.json && it.json.error && !it.json.ctx)) { const e = its[0].json.error; err = String(e.message || e); } } catch (e) {} if (err) break; }\nif (!err && !(($input.first().json || {}).ctx || {}).ok) err = String((($input.first().json || {}).error) || 'The pipeline failed.');\nconst via = (() => { try { const s = $('Start + validate').first().json; return (s.ctx && s.ctx.via) || ($('Web UI API (POST)').isExecuted ? 'api' : 'form'); } catch (e) { return 'form'; } })();\nconst clean = m => String(m).replace(/^.*?Error:\\s*/, '').replace(/\\s*\\[line \\d+\\]\\s*$/, '').slice(0, 300);\nif (err) {\n  const msg = clean(err);\n  return [{ json: { via, api: { ok: false, error: msg }, html: '<div ' + CARD + '><b>Something went wrong</b>' + P(esc(msg)) + P('Please go back and try again in a minute.') + '</div>' + FOOT } }];\n}\nconst ctx = $input.first().json.ctx;\nconst engine = [...new Set(ctx.models || [])].join(' + ') || 'code only';\nconst seconds = Math.round((Date.now() - ctx.t0) / 100) / 10;\n\nconst k = ctx.kpi, ins = ctx.insight, po = ctx.po;\nconst m = v => 'BDT ' + Math.round(v).toLocaleString('en-US');\nconst result = { shop: ctx.shop, plan_date: po.plan_date, forecast_start: ctx.forecast_start, horizon: ctx.horizon, service: ctx.service, festival: ctx.festival, cycle: ctx.cycle,\n  items: ctx.items.map(x => ({ sku: x.sku, name: x.name, category: x.category, supplier: x.supplier, unit_cost: x.unit_cost, unit_price: x.unit_price, on_hand: x.on_hand, on_order: x.on_order, lead: x.lead, moq: x.moq,\n    hist: x.hist, hist_weeks: x.hist_weeks, anomalies: x.anomalies, base: x.base, trend_pct: x.trend_pct, fc: x.fc, ss: x.ss, rop: x.rop, order_up_to: x.order_up_to, cover: x.cover, stockout_date: x.stockout_date,\n    status: x.status, qty: x.qty, cash: x.cash, slow: x.slow, revenue_at_risk: x.revenue_at_risk, peak_event: x.peak_event, peak_factor: x.peak_factor, prebuy: x.prebuy, prebuy_by: x.prebuy_by, prebuy_event: x.prebuy_event })),\n  series: ctx.series, events: ctx.events, kpi: k, insight: ins, po, truncated: ctx.truncated, engine, seconds };\nconst stc = { 'Stockout risk': '#d93a3f', 'Order now': '#c27c0e', 'Order next cycle': '#2e6fd8', 'Overstock': '#6a4fd6', 'OK': '#1f9d55' };\nconst html = '<div style=\"text-align:center\">' + BADGE(k.stockout_risk + ' stockout risk', '#d93a3f') + ' ' + BADGE(k.order_now + ' to order now', '#c27c0e') + ' ' + BADGE('Cash now ' + m(po.total_now), '#0a84ff') + '</div>' +\n  '<div ' + CARD + '><b>Summary · ' + esc(ctx.shop) + '</b>' + P(esc(ins.summary_en)) + P(esc(ins.summary_bn)) + TABLE([['Forecast', ctx.horizon + ' weeks from ' + ctx.forecast_start + ', service level ' + ctx.service + '%, festival uplift ' + ctx.festival], ['Stock on hand (cost)', m(k.inventory_value)], ['Forecast revenue, next 4 weeks', m(k.revenue_4w)], ['Festival windows', ctx.events.map(e => e.name + ' (' + e.start + ')').join(', ') || 'none in horizon']]) + '</div>' +\n  '<div ' + CARD + '><b>Reorder plan</b>' + GRID(['Product', 'Avg/wk', 'Cover', 'Safety stock', 'Reorder point', 'Status', 'Order'], ctx.items.map(x => [esc(x.name) + '<br><small>' + esc(x.sku) + ' · ' + esc(x.supplier) + '</small>', String(x.base), x.cover + ' wk', String(x.ss), String(x.rop), '<b style=\"color:' + stc[x.status] + '\">' + esc(x.status) + '</b>' + (x.stockout_date ? '<br><small>out ~' + x.stockout_date + '</small>' : ''), x.qty ? String(x.qty) : '-'])) + '</div>' +\n  '<div ' + CARD + '><b>AI insights</b>' + H('Anomalies') + UL(ins.anomalies.map(a => a.name + ' (' + a.week + ', ' + a.type + '): ' + a.explanation)) + H('Stockout risks') + UL(ins.stockout_risks.map(a => a.name + ': ' + a.why + ' ' + a.action)) + H('Slow movers') + UL(ins.slow_movers.map(a => a.name + ': ' + a.why + ' ' + a.action)) + H('Actions') + UL(ins.actions.map(a => a.priority + ': ' + a.action + ' (' + a.owner + ')')) + '</div>' +\n  (po.festival.length ? '<div ' + CARD + '><b>Festival stock build (Ramadan / Eid)</b>' + GRID(['Product', 'Festival', 'Extra units', 'Cash', 'Order by'], po.festival.map(l => [esc(l.name), esc(l.event), String(l.qty), m(l.cost), esc(l.order_by)])) + '</div>' : '') +\n  po.suppliers.map(s => '<div ' + CARD + '><b>' + esc(s.po_no) + ' · ' + esc(s.supplier) + ' · ' + m(s.total) + '</b>' + P('<small>Needed by ' + esc(s.needed_by) + '</small>') + GRID(['Product', 'Qty', 'Unit cost', 'Total'], s.lines.map(l => [esc(l.name), String(l.qty), String(l.unit_cost), String(l.cost)])) + H('Email') + P(nl2br('Subject: ' + s.email_subject + '\\n\\n' + s.email_body)) + H('WhatsApp') + P(esc(s.whatsapp)) + '</div>').join('') +\n  P('<small>Charts, sparklines and a PO CSV download: <a href=\"https://n8n.saizul.com/webhook/inventory-forecast\">open the custom dashboard</a>.</small>') + FOOT;\nreturn [{ json: { via, html, api: { ok: true, result } } }];"
+      },
+      "id": "dbcf6954-c3fd-5c45-a278-5125a7d9bc16",
+      "name": "Render result",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "via-api",
+              "leftValue": "={{ $json.via }}",
+              "rightValue": "api",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "7f6ff5f4-b647-50eb-8bc2-ad08323f58e3",
+      "name": "Came from the web UI?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1320,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json.api) }}",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Cache-Control",
+                "value": "no-store"
+              }
+            ]
+          }
+        }
+      },
+      "id": "b84a3ede-b283-5206-b1c3-73df1d0d1e4e",
+      "name": "Answer the web UI (JSON)",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1540,
+        -120
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "5e6cb86a-454e-5220-b18d-5077fd53bade",
+      "name": "Return result to the form",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1540,
+        120
+      ]
+    }
+  ],
+  "connections": {
+    "Web UI (GET)": {
+      "main": [
+        [
+          {
+            "node": "Serve the web UI",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Called by the form entry workflow": {
+      "main": [
+        [
+          {
+            "node": "Start + validate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Web UI API (POST)": {
+      "main": [
+        [
+          {
+            "node": "Start + validate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Start + validate": {
+      "main": [
+        [
+          {
+            "node": "SW1 · Forecast engine (code)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SW1 · Forecast engine (code)": {
+      "main": [
+        [
+          {
+            "node": "SW2 · AI insights",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SW2 · AI insights": {
+      "main": [
+        [
+          {
+            "node": "SW3 · Purchase orders + messages",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SW3 · Purchase orders + messages": {
+      "main": [
+        [
+          {
+            "node": "Render result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Render result": {
+      "main": [
+        [
+          {
+            "node": "Came from the web UI?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Came from the web UI?": {
+      "main": [
+        [
+          {
+            "node": "Answer the web UI (JSON)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Return result to the form",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Dhaka",
+    "saveDataSuccessExecution": "all",
+    "saveManualExecutions": true,
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "tags": []
+}
